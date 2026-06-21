@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>微信读书 Skill × AI —— 用 3 亿个脑子帮你读书</title>
+<style>
+  /* ===== Reset & Base ===== */
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;font-size:16px}
+  body{
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+    background:#fdfaf5;
+    color:#3a322e;
+    line-height:1.8;
+    overflow-x:hidden;
+  }
+  ::selection{background:#07c16033;color:#1a1a1a}
+
+  /* ===== Typography ===== */
+  h1,h2,h3{font-weight:700;line-height:1.3}
+  h1{font-size:clamp(2rem,5vw,3.2rem)}
+  h2{font-size:clamp(1.5rem,3.5vw,2.2rem)}
+  h3{font-size:clamp(1.1rem,2vw,1.4rem)}
+  p{margin-bottom:1.2em;font-size:1.05rem;color:#4a403a}
+
+  /* ===== Layout ===== */
+  .container{max-width:900px;margin:0 auto;padding:0 24px}
+  section{padding:80px 0;position:relative}
+
+  /* ===== Nav ===== */
+  nav{
+    position:fixed;top:0;left:0;right:0;z-index:1000;
+    background:#fdfaf5ee;backdrop-filter:blur(12px);
+    border-bottom:1px solid #e8d5c0;
+    padding:14px 0;
+    transition:box-shadow .3s;
+  }
+  nav.scrolled{box-shadow:0 2px 20px #00000010}
+  nav .container{display:flex;align-items:center;justify-content:space-between}
+  nav .logo{font-weight:700;font-size:1.1rem;color:#07c160;display:flex;align-items:center;gap:8px}
+  nav .logo svg{width:28px;height:28px}
+  nav a{color:#6b5e53;text-decoration:none;margin-left:24px;font-size:.92rem;transition:color .2s}
+  nav a:hover{color:#07c160}
+
+  /* ===== Hero ===== */
+  .hero{
+    min-height:100vh;display:flex;align-items:center;
+    text-align:center;padding-top:80px;
+    background:radial-gradient(ellipse at 50% 30%,#07c16012,transparent 60%);
+  }
+  .hero .badge{
+    display:inline-block;background:#07c16015;color:#07c160;
+    padding:6px 18px;border-radius:99px;font-size:.88rem;
+    font-weight:600;margin-bottom:28px;border:1px solid #07c16030;
+  }
+  .hero h1{margin-bottom:20px;color:#2a221d}
+  .hero .accent{color:#07c160}
+  .hero .subtitle{
+    font-size:1.3rem;color:#6b5e53;max-width:600px;
+    margin:0 auto 36px;line-height:1.7;
+  }
+  .hero .stats{
+    display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:40px;
+  }
+  .hero .stat{text-align:center}
+  .hero .stat .num{font-size:2.6rem;font-weight:800;color:#07c160;line-height:1}
+  .hero .stat .label{font-size:.85rem;color:#8a7a6e;margin-top:6px}
+  .scroll-hint{
+    position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+    animation:bounce 2s infinite;color:#c0b0a0;
+  }
+  @keyframes bounce{0%,100%{transform:translateX(-50%)translateY(0)}50%{transform:translateX(-50%)translateY(10px)}}
+
+  /* ===== Section Common ===== */
+  .section-label{
+    display:inline-block;font-size:.78rem;font-weight:700;
+    text-transform:uppercase;letter-spacing:.1em;
+    color:#07c160;margin-bottom:16px;
+  }
+  .section-title{margin-bottom:16px;color:#2a221d}
+  .section-desc{color:#6b5e53;font-size:1.08rem;max-width:680px;margin-bottom:48px}
+
+  /* ===== Pain Points ===== */
+  .pain-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px}
+  .pain-card{
+    background:#fff;border-radius:16px;padding:32px;
+    border:1px solid #ede0d3;transition:transform .3s,box-shadow .3s;
+  }
+  .pain-card:hover{transform:translateY(-4px);box-shadow:0 12px 40px #0000000d}
+  .pain-card .icon{font-size:2.4rem;margin-bottom:16px;display:block}
+  .pain-card h3{font-size:1.15rem;margin-bottom:10px;color:#2a221d}
+  .pain-card p{font-size:.95rem;color:#6b5e53}
+
+  /* ===== Toolchain ===== */
+  .toolchain-flow{
+    display:flex;align-items:center;justify-content:center;
+    gap:20px;flex-wrap:wrap;margin:48px 0;
+  }
+  .tool-node{
+    background:#fff;border:2px solid #e8d5c0;border-radius:20px;
+    padding:28px 32px;text-align:center;min-width:180px;
+    transition:transform .3s,box-shadow .3s;
+    position:relative;
+  }
+  .tool-node:hover{transform:translateY(-6px);box-shadow:0 16px 48px #0000000f;border-color:#07c16060}
+  .tool-node .step{font-size:.72rem;font-weight:700;color:#07c160;text-transform:uppercase;letter-spacing:.06em}
+  .tool-node .name{font-size:1.4rem;font-weight:700;color:#2a221d;margin:8px 0}
+  .tool-node .role{font-size:.85rem;color:#8a7a6e}
+  .tool-arrow{font-size:2rem;color:#c0b0a0;font-weight:300}
+  .tool-detail{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+    gap:24px;margin-top:48px;
+  }
+  .tool-detail-card{
+    background:linear-gradient(135deg,#fdfaf5,#f8f0e6);
+    border-radius:14px;padding:28px;border:1px solid #ede0d3;
+  }
+  .tool-detail-card h3{font-size:1.1rem;margin-bottom:8px;color:#2a221d}
+  .tool-detail-card .em{color:#07c160;font-weight:600}
+  .tool-detail-card p{font-size:.93rem;color:#6b5e53;margin-bottom:0}
+
+  /* ===== Demo ===== */
+  .demo-steps{counter-reset:step}
+  .demo-step{
+    background:#fff;border-radius:18px;padding:36px;
+    margin-bottom:28px;border:1px solid #ede0d3;
+    position:relative;padding-left:88px;
+    transition:transform .3s,box-shadow .3s;
+  }
+  .demo-step:hover{transform:translateY(-2px);box-shadow:0 8px 32px #0000000a}
+  .demo-step::before{
+    counter-increment:step;content:"0"counter(step);
+    position:absolute;left:24px;top:36px;
+    width:48px;height:48px;border-radius:14px;
+    background:linear-gradient(135deg,#07c160,#05a84d);
+    color:#fff;font-size:1.3rem;font-weight:800;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .demo-step h3{font-size:1.2rem;margin-bottom:10px;color:#2a221d}
+  .demo-step p{font-size:.95rem;color:#6b5e53;margin-bottom:0}
+  .highlight-quote{
+    background:#fef9f0;border-left:4px solid #07c160;
+    padding:14px 20px;border-radius:0 10px 10px 0;
+    margin:16px 0;font-size:.92rem;color:#5a4e43;
+  }
+  .highlight-quote .num{color:#07c160;font-weight:700}
+
+  /* ===== Collective Intelligence ===== */
+  .insight-block{
+    background:#fff;border-radius:20px;padding:40px;
+    border:1px solid #ede0d3;margin-bottom:32px;
+  }
+  .insight-block .case-study{
+    background:#fdfaf5;border-radius:14px;padding:28px;
+    margin-top:24px;border:1px dashed #e0d0bb;
+  }
+  .case-study h4{font-size:1rem;color:#07c160;margin-bottom:12px}
+  .case-study .stat-line{
+    font-size:2rem;font-weight:800;color:#2a221d;
+  }
+  .case-study .stat-line span{color:#07c160}
+
+  /* ===== CTA ===== */
+  .cta-section{
+    text-align:center;
+    background:linear-gradient(160deg,#fdfaf5,#f5efe4);
+    border-radius:28px;padding:60px 40px;margin:40px 0;
+    border:1px solid #e8d5c0;
+  }
+  .cta-link{
+    display:inline-block;background:#07c160;color:#fff;
+    padding:16px 44px;border-radius:99px;font-size:1.1rem;
+    font-weight:700;text-decoration:none;margin-top:28px;
+    transition:transform .2s,box-shadow .2s;
+    box-shadow:0 6px 24px #07c16040;
+  }
+  .cta-link:hover{transform:translateY(-3px);box-shadow:0 10px 36px #07c16050}
+
+  /* ===== Footer ===== */
+  footer{
+    text-align:center;padding:40px 0;border-top:1px solid #ede0d3;
+    color:#8a7a6e;font-size:.88rem;
+  }
+  footer a{color:#07c160;text-decoration:none}
+
+  /* ===== Animations ===== */
+  .fade-up{opacity:0;transform:translateY(36px);transition:opacity .7s,transform .7s}
+  .fade-up.visible{opacity:1;transform:translateY(0)}
+
+  /* ===== Responsive ===== */
+  @media(max-width:768px){
+    .hero .stats{gap:24px}
+    .hero .stat .num{font-size:2rem}
+    .toolchain-flow{flex-direction:column;gap:12px}
+    .tool-arrow{transform:rotate(90deg)}
+    .demo-step{padding-left:28px;padding-top:72px}
+    .demo-step::before{left:28px;top:28px}
+    .cta-section{padding:40px 24px}
+    nav a{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Nav -->
+<nav id="nav">
+  <div class="container">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h-2v-6h2v6zm4 0h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      微信读书 Skill
+    </div>
+    <div>
+      <a href="#pain">痛点</a>
+      <a href="#toolchain">工具链</a>
+      <a href="#demo">实操</a>
+      <a href="#wisdom">群体智慧</a>
+      <a href="#cta">开始使用</a>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="container">
+    <div class="badge">📚 微信读书 × AI · 2026 重磅更新</div>
+    <h1>
+      微信读书出了个 <span class="accent">Skill</span><br>
+      用中国最爱读书的<br>
+      <span class="accent">3 亿个脑子</span> 帮你读书
+    </h1>
+    <p class="subtitle">
+      从全文检索到智能笔记，从个人划线到群体智慧——<br>
+      微信读书 Skill 打通了阅读和 AI 之间的最后一公里。
+    </p>
+    <div class="stats">
+      <div class="stat"><div class="num">3 亿+</div><div class="label">注册用户</div></div>
+      <div class="stat"><div class="num">2 亿</div><div class="label">月活读者</div></div>
+      <div class="stat"><div class="num">80%+</div><div class="label">本科以上学历</div></div>
+      <div class="stat"><div class="num">1704</div><div class="label">本提到"第二曲线"</div></div>
+    </div>
+  </div>
+  <div class="scroll-hint">↓ 往下看</div>
+</section>
+
+<!-- Pain Point -->
+<section id="pain">
+  <div class="container">
+    <span class="section-label fade-up">Part 01</span>
+    <h2 class="section-title fade-up">读了很多，用时全忘</h2>
+    <p class="section-desc fade-up">阅读和用书之间有一道墙。知识留在 App 里，工作在另一个世界——文档、笔记、会议、方案，全都跟你读过的书毫无关联。</p>
+    <div class="pain-cards">
+      <div class="pain-card fade-up">
+        <span class="icon">📌</span>
+        <h3>划线 ≠ 内化</h3>
+        <p>人在 24 小时后遗忘约 70% 的新信息。划线只是在"存书签"，不是把知识装进脑子。没有系统化的整理和关联，读完等于白读。</p>
+      </div>
+      <div class="pain-card fade-up">
+        <span class="icon">🔗</span>
+        <h3>工具链断裂</h3>
+        <p>微信读书里存了几百条划线，开会时想引用却怎么也想不起在哪本书、哪一页。翻半天找不到，最后放弃——这不是记性差，是工具从来没有打通过。</p>
+      </div>
+      <div class="pain-card fade-up">
+        <span class="icon">😩</span>
+        <h3>懒得写笔记</h3>
+        <p>唯一有效的做法是下载电子书，投喂给 AI，让 AI 帮你生成摘要——过程繁琐，格式不统一，链路手动，读完一本书要额外折腾半小时。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Toolchain -->
+<section id="toolchain">
+  <div class="container">
+    <span class="section-label fade-up">Part 02</span>
+    <h2 class="section-title fade-up">工具链：Skill + AI + 笔记软件</h2>
+    <p class="section-desc fade-up">三步补上"读书最后一公里"，把阅读真正落地到你的工作系统里。</p>
+
+    <div class="toolchain-flow fade-up">
+      <div class="tool-node">
+        <div class="step">Step 1 · 数据源</div>
+        <div class="name">📚 微信读书 Skill</div>
+        <div class="role">书架、划线、评论、阅读统计</div>
+      </div>
+      <div class="tool-arrow">→</div>
+      <div class="tool-node">
+        <div class="step">Step 2 · 加工层</div>
+        <div class="name">🤖 AI 终端</div>
+        <div class="role">总结、分析、搜索、强化要点</div>
+      </div>
+      <div class="tool-arrow">→</div>
+      <div class="tool-node">
+        <div class="step">Step 3 · 落地层</div>
+        <div class="name">🧠 笔记软件</div>
+        <div class="role">可检索、可关联的第二大脑</div>
+      </div>
+    </div>
+
+    <div class="tool-detail">
+      <div class="tool-detail-card fade-up">
+        <h3>📡 <span class="em">六大能力</span></h3>
+        <p>查书架、搜书、阅读统计、书籍详情、笔记划线、推荐好书——但最被低估的是：<strong>可以搜索所有书籍的全文内容</strong>。你不是在搜书名，而是在搜所有书里提到过的某个概念。</p>
+      </div>
+      <div class="tool-detail-card fade-up">
+        <h3>⚙️ <span class="em">1 分钟配置</span></h3>
+        <p>打开 weread.qq.com/r/weread-skills，复制安装命令发给 AI 终端，登录账号拿到 API Key，配进环境变量。门槛极低，全程无需写代码。</p>
+      </div>
+      <div class="tool-detail-card fade-up">
+        <h3>💬 <span class="em">自然语言交互</span></h3>
+        <p>用大白话说 "我今年读了多久""《系统之美》大家最爱划的是哪句""书架上有没有《三体》"——AI 会真的去翻你的微信读书账号给你答案。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Demo -->
+<section id="demo">
+  <div class="container">
+    <span class="section-label fade-up">Part 03</span>
+    <h2 class="section-title fade-up">实操：读完《系统之美》</h2>
+    <p class="section-desc fade-up">拿书架上的《系统之美》做完整测试，从笔记生成到热门划线分析，一次跑通完整工作流。</p>
+
+    <div class="demo-step fade-up">
+      <h3>一句话生成读书笔记</h3>
+      <p>输入："帮我总结《系统之美》的详细内容，生成读书笔记，写入 Obsidian。" AI 自动按三大核心部分拆分——系统的结构、系统特征与障碍、系统变革方式，每个部分要点梳理，末尾附 <code>weread://</code> 链接点击跳回原文。个人划线自动融入对应章节。</p>
+    </div>
+
+    <div class="demo-step fade-up">
+      <h3>追问式强化要点</h3>
+      <p>初版笔记里"12 大变革方式"只有一行摘要——但这恰是全书最精华的部分。追问："12 大变革方式请更详细说明。" AI 立刻按效力从低到高逐一展开，从"改变数字"到"超越范式"，每个点都有提炼后的解读。读书笔记从一次性产物，变成可以反复深挖的活文档。</p>
+    </div>
+
+    <div class="demo-step fade-up">
+      <h3>热门划线分析</h3>
+      <p>输入："分析这本书他人划线较多的金句。" AI 返回的不只是列表，而是按维度归类的深度分析：</p>
+      <div class="highlight-quote"><span class="num">2006 人划线</span>："必须通过实际行为来推断系统的目标，而不能只看表面的言辞或其标榜的目标。"</div>
+      <div class="highlight-quote"><span class="num">1980 人划线</span>："只要不触动系统的内在关联和总目标，即使替换所有要素，系统也会保持不变。"</div>
+      <div class="highlight-quote"><span class="num">1782 人划线</span>："几乎每一个系统都有一个重要的目标，那就是确保自我永存。"</div>
+      <p>2006 个人不约而同地划了同一句话——这个数字本身就是信号，告诉你这句话大概率会在未来的工作和思考中反复用到。</p>
+    </div>
+
+    <div class="demo-step fade-up">
+      <h3>读者热评整合</h3>
+      <p>输入"搜索高赞划线内容的评论"，AI 拉出的不是书评网站上的泛泛之谈，而是真正读完这本书、在具体段落下写下的即时感悟。它们的价值在于：<strong>用不同的人生经验，帮你理解同一段文字。</strong></p>
+    </div>
+  </div>
+</section>
+
+<!-- Collective Intelligence -->
+<section id="wisdom">
+  <div class="container">
+    <span class="section-label fade-up">Part 04</span>
+    <h2 class="section-title fade-up">你读的不只是一本书——3 亿读者同时帮你理解</h2>
+    <p class="section-desc fade-up">以前读书是你和作者一对一。现在借助 AI 和微信读书 Skill，你是在和作者 + 3 亿读者同时对话。</p>
+
+    <div class="insight-block fade-up">
+      <h3>📖 群体标注：一座金矿</h3>
+      <p>下载电子书自己读，你得到的是一本书。用微信读书 Skill 读，你得到的是一本书 + 几万人的阅读理解。每一条热门划线是共识，每一条高赞评论是他人的思考角度。</p>
+      <p>划线告诉你<strong>"什么重要"</strong>，评论告诉你<strong>"为什么重要"</strong>。孤独的阅读行为，第一次真正接入了群体智慧。</p>
+
+      <div class="case-study">
+        <h4>💡 一个真实案例</h4>
+        <p>针对"几乎每一个系统都有一个重要的目标，那就是确保自我永存"这句金句，一位读者评论道：</p>
+        <p style="font-style:italic;color:#5a4e43;padding-left:16px;border-left:3px solid #07c160;">
+          "这个重要目标也有个副作用：让系统逐渐僵化。老的系统迟迟不能下线，往往是有其内生的存在需要。"
+        </p>
+        <p style="margin-top:16px;">这条评论让笔者的认知接上了现实：</p>
+        <p>2014 年联想杨元庆坐在马斯克旁边，反问"我一年卖 1.15 亿台设备，他有多少客户？"从系统内一切指标看，联想都赢。但 7 年后——</p>
+        <p class="stat-line">特斯拉市值是联想的 <span>81 倍</span></p>
+        <p>联想的 PC 分销体系，就是那个"确保自我永存"的系统。它让联想在 PC 时代赢得一切，也让它在范式转移面前，连头都抬不起来。</p>
+        <p>这个洞察来自<strong>一个素未谋面的微信读书用户</strong>，用一句评论把理论和现实接上了线。这就是群体智慧的价值。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="container">
+    <div class="cta-section fade-up">
+      <span class="section-label">开始使用</span>
+      <h2 style="margin:16px 0">书到用时，无需翻阅</h2>
+      <p style="max-width:600px;margin:0 auto 20px;color:#6b5e53;">
+        问题从来不是记性差，是阅读没有落地到你的工作系统里。<br>
+        微信读书 Skill 补上了这条路。
+      </p>
+      <p style="color:#6b5e53;">
+        🎯 找一本你读过但"感觉白读了"的书，装上 Skill 试一次。
+      </p>
+      <a class="cta-link" href="https://weread.qq.com/r/weread-skills" target="_blank" rel="noopener">
+        🔗 Skill 下载地址
+      </a>
+      <p style="margin-top:24px;font-size:.9rem;color:#8a7a6e;">
+        weread.qq.com/r/weread-skills<br>
+        兼容 Gemini CLI / Claude Code / Codex 等 AI 终端
+      </p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    <p>内容参考自微信公众号「松先生笔谈」· 技术实现由 Claude Code 驱动</p>
+    <p style="margin-top:6px;">
+      <a href="https://weread.qq.com/r/weread-skills" target="_blank" rel="noopener">微信读书 Skill 官方</a>
+      &nbsp;·&nbsp;
+      <a href="https://weread.qq.com" target="_blank" rel="noopener">微信读书</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+  // Nav scroll shadow
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll',()=>{
+    nav.classList.toggle('scrolled',window.scrollY>10);
+  });
+
+  // Fade-up on scroll
+  const observer = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('visible');
+      }
+    });
+  },{threshold:0.15,rootMargin:'0px 0px -40px 0px'});
+
+  document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+
+  // Trigger initial visible for elements already in view
+  window.addEventListener('load',()=>{
+    document.querySelectorAll('.fade-up').forEach(el=>{
+      const rect=el.getBoundingClientRect();
+      if(rect.top<window.innerHeight-40)el.classList.add('visible');
+    });
+  });
+</script>
+
+</body>
+</html>
